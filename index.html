@@ -4,95 +4,180 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Akuma Vendor Checker</title>
+<title>Akuma Vendor Tools</title>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:18px;
+ background:#f1f5f9;
+ color:#172033;
+ font-family:Arial,sans-serif;
 }
 
-body {
-    margin: 0;
-    padding: 20px;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    color: #172033;
+.container{
+ max-width:550px;
+ margin:25px auto;
 }
 
-.container {
-    max-width: 500px;
-    margin: 30px auto;
-    background: white;
-    padding: 22px;
-    border-radius: 14px;
-    box-shadow: 0 5px 20px #00000010;
+.header{
+ text-align:center;
+ margin-bottom:25px;
 }
 
-h2 {
-    text-align: center;
-    color: #2563eb;
+.header h2{
+ color:#2563eb;
+ margin-bottom:5px;
 }
 
-p {
-    color: #64748b;
-    font-size: 14px;
+.header p{
+ color:#64748b;
+ font-size:14px;
 }
 
-textarea, input {
-    width: 100%;
-    padding: 13px;
-    margin: 10px 0;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 15px;
+.tabs{
+ display:flex;
+ gap:10px;
+ margin-bottom:18px;
 }
 
-textarea {
-    height: 120px;
-    resize: vertical;
+.tab{
+ flex:1;
+ padding:15px 8px;
+ background:white;
+ color:#475569;
+ border:1px solid #e2e8f0;
+ border-radius:10px;
+ font-weight:bold;
+ cursor:pointer;
 }
 
-button {
-    width: 100%;
-    padding: 13px;
-    border: none;
-    border-radius: 8px;
-    background: #2563eb;
-    color: white;
-    font-size: 15px;
-    cursor: pointer;
-    margin: 7px 0;
+.tab.active{
+ background:#2563eb;
+ color:white;
+ border-color:#2563eb;
 }
 
-button:hover {
-    background: #1d4ed8;
+.card{
+ background:white;
+ padding:22px;
+ border-radius:14px;
+ box-shadow:0 5px 20px #00000010;
 }
 
-.result {
-    padding: 14px;
-    margin-top: 12px;
-    border-radius: 8px;
-    font-weight: bold;
-    text-align: center;
+.panel{display:none}
+.panel.active{display:block}
+
+h3{
+ margin-top:5px;
+ color:#172033;
 }
 
-.found {
-    background: #dcfce7;
-    color: #166534;
+p{
+ color:#64748b;
+ font-size:14px;
+ line-height:1.5;
 }
 
-.not-found {
-    background: #fee2e2;
-    color: #991b1b;
+textarea,input{
+ width:100%;
+ padding:13px;
+ margin:9px 0;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ font-size:15px;
+ outline:none;
+ font-family:Arial;
 }
 
-.stats {
-    text-align: center;
-    background: #eff6ff;
-    padding: 12px;
-    border-radius: 8px;
-    margin: 15px 0;
+textarea:focus,input:focus{
+ border-color:#2563eb;
 }
+
+textarea{
+ height:135px;
+ resize:vertical;
+}
+
+button.action{
+ width:100%;
+ padding:13px;
+ border:none;
+ border-radius:8px;
+ background:#2563eb;
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+ margin:7px 0;
+}
+
+button.action:hover{background:#1d4ed8}
+
+button.green{background:#16a34a}
+button.dark{background:#475569}
+
+.stats{
+ background:#eff6ff;
+ padding:15px;
+ border-radius:9px;
+ text-align:center;
+ margin:15px 0;
+ color:#1d4ed8;
+}
+
+.stats strong{
+ font-size:23px;
+ display:block;
+ margin-top:5px;
+}
+
+.result{
+ padding:14px;
+ margin-top:12px;
+ border-radius:8px;
+ font-size:14px;
+ line-height:1.5;
+}
+
+.found{
+ background:#dcfce7;
+ color:#166534;
+}
+
+.not-found{
+ background:#fee2e2;
+ color:#991b1b;
+}
+
+.output{
+ background:#f8fafc;
+ border:1px solid #e2e8f0;
+ padding:14px;
+ border-radius:9px;
+ margin-top:15px;
+ word-break:break-word;
+ line-height:1.8;
+ color:#166534;
+ min-height:65px;
+}
+
+.small{
+ font-size:12px;
+ color:#94a3b8;
+ text-align:center;
+ margin-top:20px;
+}
+
+hr{
+ border:0;
+ border-top:1px solid #e2e8f0;
+ margin:22px 0;
+}
+
+.hidden{display:none}
 </style>
 </head>
 
@@ -100,109 +185,335 @@ button:hover {
 
 <div class="container">
 
-    <h2>Akuma Vendor Checker</h2>
-    <p>Save vendor numbers and check whether a number is already on your list.</p>
+<div class="header">
+<h2>AKUMA VENDOR TOOLS</h2>
+<p>Simple tools for managing and processing phone numbers.</p>
+</div>
 
-    <div class="stats">
-        Saved numbers: <strong id="count">0</strong>
-    </div>
+<div class="tabs">
+<button class="tab active" onclick="showTool('checker',this)">
+Number Checker
+</button>
 
-    <h3>Add phone numbers</h3>
-    <textarea id="numberList"
-    placeholder="Paste numbers here, one per line..."></textarea>
+<button class="tab" onclick="showTool('extractor',this)">
+Number Extractor
+</button>
+</div>
 
-    <button onclick="addNumbers()">Save Numbers</button>
+<div class="card">
 
-    <hr>
+<!-- NUMBER CHECKER -->
 
-    <h3>Search for a number</h3>
-    <input type="tel" id="searchNumber"
-    placeholder="Enter phone number">
+<div id="checker" class="panel active">
 
-    <button onclick="checkNumber()">Check Number</button>
+<h3>Number Checker</h3>
+<p>
+Save vendor or customer numbers and check whether a number already exists in your saved list.
+</p>
 
-    <div id="result"></div>
+<div class="stats">
+Saved Numbers
+<strong id="count">0</strong>
+</div>
+
+<h3>Add Numbers</h3>
+
+<textarea id="numberList"
+placeholder="Paste phone numbers here..."></textarea>
+
+<button class="action" onclick="addNumbers()">
+Save Numbers
+</button>
+
+<hr>
+
+<h3>Search Number</h3>
+
+<input type="tel" id="searchNumber"
+placeholder="Enter phone number">
+
+<button class="action" onclick="checkNumber()">
+Check Number
+</button>
+
+<div id="result"></div>
 
 </div>
 
+
+<!-- NUMBER EXTRACTOR -->
+
+<div id="extractor" class="panel">
+
+<h3>Number Extractor</h3>
+
+<p>
+Paste any text containing phone numbers. The tool will identify Nigerian numbers and separate them from the other text.
+</p>
+
+<textarea id="extractInput"
+placeholder="Paste customer records, messages, assigned tasks, or any text here..."></textarea>
+
+<button class="action" onclick="extractNumbers()">
+Extract Phone Numbers
+</button>
+
+<div class="stats">
+Extracted Numbers
+<strong id="extractCount">0</strong>
+</div>
+
+<h3>Extraction Result</h3>
+
+<div class="output" id="extractOutput">
+Your extracted numbers will appear here.
+</div>
+
+<button class="action green" onclick="copyExtracted()">
+Copy All Numbers
+</button>
+
+<button class="action dark" onclick="clearExtractor()">
+Clear Extractor
+</button>
+
+</div>
+
+</div>
+
+<div class="small">
+AKUMA CREATE · VENDOR TOOLS V1
+</div>
+
+</div>
+
+
 <script>
 
-// Load saved numbers from browser storage
-let numbers = JSON.parse(
-    localStorage.getItem("vendorNumbers") || "[]"
-);
+// =================================
+// GENERAL NAVIGATION
+// =================================
 
-// Normalize phone numbers
-function cleanNumber(number) {
-    return number.replace(/\D/g, "");
+function showTool(tool,button){
+
+ document.querySelectorAll(".panel").forEach(p=>{
+  p.classList.remove("active");
+ });
+
+ document.querySelectorAll(".tab").forEach(t=>{
+  t.classList.remove("active");
+ });
+
+ document.getElementById(tool).classList.add("active");
+ button.classList.add("active");
 }
 
-// Display number count
-function updateCount() {
-    document.getElementById("count").textContent =
-        numbers.length;
+
+// =================================
+// PHONE NUMBER PROCESSING
+// =================================
+
+function normalizeNumber(number){
+
+ let cleaned=number.replace(/\D/g,"");
+
+ if(cleaned.startsWith("234") && cleaned.length===13){
+  cleaned="0"+cleaned.slice(3);
+ }
+
+ if(cleaned.length===11 && cleaned.startsWith("0")){
+  return cleaned;
+ }
+
+ return null;
+}
+
+
+// Extract valid Nigerian numbers from text
+
+function findPhoneNumbers(text){
+
+ const pattern=/(?<!\d)(?:\+?234|0)[\s-]?(?:\d[\s-]?){9,10}(?!\d)/g;
+
+ const matches=text.match(pattern)||[];
+
+ return matches
+ .map(normalizeNumber)
+ .filter(number=>number!==null);
+
+}
+
+
+// =================================
+// NUMBER CHECKER
+// =================================
+
+// Load saved numbers
+
+let numbers=JSON.parse(
+ localStorage.getItem("vendorNumbers")||"[]"
+);
+
+function updateCount(){
+
+ document.getElementById("count").textContent=
+ numbers.length;
+
 }
 
 updateCount();
 
-// Add numbers
-function addNumbers() {
 
-    let input = document.getElementById("numberList").value;
+// Save Numbers
 
-    let pastedNumbers = input.split(/[\n,;\s]+/);
+function addNumbers(){
 
-    let added = 0;
+ const input=document.getElementById("numberList").value;
 
-    pastedNumbers.forEach(number => {
+ if(!input.trim()){
+  alert("Please paste some numbers first.");
+  return;
+ }
 
-        let cleaned = cleanNumber(number);
+ const found=findPhoneNumbers(input);
 
-        if (cleaned.length >= 7 && !numbers.includes(cleaned)) {
-            numbers.push(cleaned);
-            added++;
-        }
+ let added=0;
 
-    });
+ found.forEach(number=>{
 
-    localStorage.setItem(
-        "vendorNumbers",
-        JSON.stringify(numbers)
-    );
+  if(!numbers.includes(number)){
+   numbers.push(number);
+   added++;
+  }
 
-    updateCount();
+ });
 
-    document.getElementById("numberList").value = "";
+ localStorage.setItem(
+  "vendorNumbers",
+  JSON.stringify(numbers)
+ );
 
-    alert(added + " new number(s) saved!");
+ updateCount();
+
+ document.getElementById("numberList").value="";
+
+ alert(added+" new number(s) saved. "+(found.length-added)+" already existed or were duplicates.");
+
 }
 
-// Search for a number
-function checkNumber() {
 
-    let input = document.getElementById("searchNumber").value;
+// Check Number
 
-    let searched = cleanNumber(input);
+function checkNumber(){
 
-    let result = document.getElementById("result");
+ const input=document.getElementById("searchNumber").value;
 
-    if (!searched) {
-        result.className = "result not-found";
-        result.textContent = "Please enter a phone number.";
-        return;
-    }
+ const searched=normalizeNumber(input);
 
-    if (numbers.includes(searched)) {
+ const result=document.getElementById("result");
 
-        result.className = "result found";
-        result.textContent = "✓ Number already exists in your list.";
+ if(!searched){
 
-    } else {
+  result.className="result not-found";
+  result.textContent="Please enter a valid Nigerian phone number.";
 
-        result.className = "result not-found";
-        result.textContent = "✗ Number not found in your list.";
+  return;
+ }
 
-    }
+ if(numbers.includes(searched)){
+
+  result.className="result found";
+  result.textContent="✓ Number already exists in your saved list.";
+
+ }else{
+
+  result.className="result not-found";
+  result.textContent="✗ Number not found in your saved list.";
+
+ }
+
+}
+
+
+// =================================
+// NUMBER EXTRACTOR
+// =================================
+
+let extracted=[];
+
+function extractNumbers(){
+
+ const text=document.getElementById("extractInput").value;
+
+ if(!text.trim()){
+  alert("Please paste some text first.");
+  return;
+ }
+
+ extracted=[...new Set(findPhoneNumbers(text))];
+
+ document.getElementById("extractCount").textContent=
+ extracted.length;
+
+ document.getElementById("extractOutput").textContent=
+ extracted.length?
+ extracted.join(", "):
+ "No valid Nigerian phone numbers found.";
+
+}
+
+
+// Copy extracted numbers
+
+function copyExtracted(){
+
+ if(extracted.length===0){
+  alert("Extract some numbers first.");
+  return;
+ }
+
+ const text=extracted.join(", ");
+
+ if(navigator.clipboard && window.isSecureContext){
+
+  navigator.clipboard.writeText(text)
+  .then(()=>alert("Numbers copied successfully!"))
+  .catch(()=>fallbackCopy(text));
+
+ }else{
+
+  fallbackCopy(text);
+
+ }
+
+}
+
+function fallbackCopy(text){
+
+ const area=document.createElement("textarea");
+ area.value=text;
+ document.body.appendChild(area);
+ area.select();
+ document.execCommand("copy");
+ area.remove();
+
+ alert("Numbers copied!");
+
+}
+
+
+// Clear Extractor
+
+function clearExtractor(){
+
+ document.getElementById("extractInput").value="";
+
+ document.getElementById("extractOutput").textContent=
+ "Your extracted numbers will appear here.";
+
+ document.getElementById("extractCount").textContent="0";
+
+ extracted=[];
 
 }
 
@@ -210,4 +521,3 @@ function checkNumber() {
 
 </body>
 </html>
-
